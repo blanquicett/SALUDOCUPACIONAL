@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concepto Médico Ocupacional — San Sebastián IPS</title>
+  <meta name="description" content="Diligenciamiento del Concepto Médico Ocupacional de San Sebastián IPS S.A.S. Funciona en el navegador; los datos no salen del equipo.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <noscript><p class="noscript">Esta página necesita JavaScript activado.</p></noscript>
+
+  <div class="cabecera">
+  <header class="barra">
+    <div class="barra-marca">
+      <div class="marca-titulo">Concepto Médico Ocupacional</div>
+      <div class="marca-sub">San Sebastián IPS S.A.S. · Servicio de Medicina Laboral</div>
+    </div>
+    <div class="barra-acciones">
+      <button type="button" class="btn claro" id="btn-datos">Datos guardados</button>
+      <button type="button" class="btn claro" id="btn-limpiar">Nuevo / Limpiar</button>
+      <button type="button" class="btn primario" id="btn-generar">Generar PDF</button>
+    </div>
+  </header>
+  <nav class="secciones-nav" id="nav-secciones" aria-label="Secciones del formulario"></nav>
+  </div>
+
+  <div class="estado-plantilla" id="estado-plantilla" role="status"></div>
+
+  <main class="contenedor">
+    <div class="columna-form">
+      <div id="resumen-errores" class="resumen-errores" hidden tabindex="-1" role="alert"></div>
+      <form id="formulario" novalidate autocomplete="off">
+        <div id="secciones"></div>
+      </form>
+      <div class="pie-form">
+        <p class="privacidad">
+          <strong>Privacidad:</strong> todo se procesa en este navegador. Ningún dato ni fotografía se envía a Internet.
+          Solo se guardan (en este equipo) los datos del profesional y del empleador que usted decida guardar.
+        </p>
+        <button type="button" class="btn primario grande" id="btn-generar-2">Generar PDF</button>
+      </div>
+    </div>
+
+    <aside class="columna-vista" aria-label="Vista previa del documento">
+      <div class="vista-cab">
+        <h2>Vista previa</h2>
+        <button type="button" class="btn sec chico" id="btn-ampliar">Ampliar</button>
+      </div>
+      <div class="vista-marco"><canvas id="vista-canvas" aria-label="Vista previa del PDF"></canvas></div>
+      <p class="nota">Así quedará el PDF. Las zonas que no caben se marcan en el formulario.</p>
+    </aside>
+  </main>
+
+  <!-- ===================== Diálogo: fotografía ===================== -->
+  <dialog id="dlg-foto" class="modal grande" aria-labelledby="foto-titulo">
+    <div class="modal-cab">
+      <h2 id="foto-titulo">Fotografía</h2>
+      <span class="nota">Recuadro del documento: <span id="foto-medidas"></span></span>
+    </div>
+    <div class="foto-cuerpo">
+      <div class="foto-lienzo">
+        <canvas id="foto-canvas" width="760" height="600"></canvas>
+        <p class="nota">Arrastre para mover · rueda del mouse para acercar o alejar.</p>
+      </div>
+      <div class="foto-controles">
+        <p class="aviso-privacidad">La foto se procesa en este equipo. No se envía a ningún servicio externo.</p>
+        <button type="button" class="btn sec" id="foto-quitar-fondo">Quitar fondo automáticamente</button>
+        <div id="foto-estado" class="estado" role="status"></div>
+
+        <label class="control">Sensibilidad del borde
+          <input type="range" id="foto-umbral" min="10" max="90" value="50" disabled>
+        </label>
+
+        <fieldset class="herramientas">
+          <legend>Herramienta</legend>
+          <label><input type="radio" name="foto-herramienta" value="mover" checked> Mover</label>
+          <label><input type="radio" name="foto-herramienta" value="borrar"> Borrar fondo</label>
+          <label><input type="radio" name="foto-herramienta" value="restaurar"> Restaurar</label>
+        </fieldset>
+        <label class="control">Tamaño del pincel
+          <input type="range" id="foto-pincel" min="4" max="90" value="24">
+        </label>
+        <div class="control fila">
+          <span>Zoom</span>
+          <button type="button" class="btn-icono" id="foto-zoom-menos" aria-label="Alejar">−</button>
+          <input type="range" id="foto-zoom" min="0" max="100" value="30" aria-label="Zoom">
+          <button type="button" class="btn-icono" id="foto-zoom-mas" aria-label="Acercar">+</button>
+        </div>
+        <div class="fila-botones">
+          <button type="button" class="btn sec chico" id="foto-encuadrar">Encuadrar</button>
+          <button type="button" class="btn sec chico" id="foto-deshacer" disabled>Deshacer</button>
+          <button type="button" class="btn sec chico" id="foto-restaurar-todo">Sin recorte</button>
+        </div>
+        <label class="check"><input type="checkbox" id="foto-fondo-blanco" checked> Ver con fondo blanco (como en el PDF)</label>
+        <div class="foto-final">
+          <span class="nota">Resultado</span>
+          <canvas id="foto-resultado" width="180" height="167"></canvas>
+        </div>
+        <div class="fila-botones">
+          <button type="button" class="btn sec chico" id="foto-cambiar">Elegir otra foto</button>
+          <button type="button" class="btn sec chico" id="foto-descargar">Descargar PNG</button>
+        </div>
+        <input type="file" id="foto-archivo" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn sec" id="foto-cancelar">Cancelar</button>
+      <button type="button" class="btn primario" id="foto-usar">Usar fotografía</button>
+    </div>
+  </dialog>
+
+  <!-- ===================== Diálogo: firma ===================== -->
+  <dialog id="dlg-firma" class="modal grande" aria-labelledby="firma-titulo">
+    <div class="modal-cab"><h2 id="firma-titulo">Firma</h2></div>
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" id="firma-tab-dibujar" aria-selected="true">Dibujar con el mouse</button>
+      <button type="button" role="tab" id="firma-tab-cargar" aria-selected="false">Cargar imagen (PNG o JPG)</button>
+    </div>
+    <div id="firma-panel-dibujar" class="firma-panel">
+      <canvas id="firma-pad" width="1200" height="400" aria-label="Área para firmar"></canvas>
+      <div class="fila-botones">
+        <label class="control en-linea">Grosor <input type="range" id="firma-grosor" min="1" max="6" step="0.5" value="3"></label>
+        <label class="control en-linea">Color
+          <select id="firma-color"><option value="#0d1b3e">Azul oscuro</option><option value="#000000">Negro</option></select>
+        </label>
+        <button type="button" class="btn sec chico" id="firma-deshacer-trazo">Deshacer trazo</button>
+        <button type="button" class="btn sec chico" id="firma-borrar">Borrar y empezar de nuevo</button>
+      </div>
+    </div>
+    <div id="firma-panel-cargar" class="firma-panel" hidden>
+      <div class="fila-botones">
+        <input type="file" id="firma-archivo" accept="image/png,image/jpeg">
+        <label class="check"><input type="checkbox" id="firma-quitar-blanco" checked> Quitar fondo blanco</label>
+        <label class="control en-linea">Sensibilidad <input type="range" id="firma-umbral" min="120" max="250" value="200"></label>
+      </div>
+      <canvas id="firma-cargada-vista" class="cuadros" width="900" height="260"></canvas>
+      <div id="firma-error" class="error activo" role="alert"></div>
+    </div>
+    <div class="firma-ajuste">
+      <div>
+        <span class="nota">Ubicación en el documento (el recuadro naranja es el espacio de la firma)</span>
+        <canvas id="firma-ajuste" width="640" height="160"></canvas>
+      </div>
+      <div class="ajuste-controles">
+        <label class="control">Tamaño <span id="firma-escala-val">100 %</span>
+          <input type="range" id="firma-escala" min="40" max="170" value="100"></label>
+        <label class="control">Horizontal <span id="firma-dx-val">0 pt</span>
+          <input type="range" id="firma-dx" min="-60" max="60" value="0"></label>
+        <label class="control">Vertical <span id="firma-dy-val">0 pt</span>
+          <input type="range" id="firma-dy" min="-30" max="30" value="0"></label>
+        <button type="button" class="btn sec chico" id="firma-reiniciar-ajuste">Restablecer posición</button>
+        <label class="check" id="firma-recordar-fila"><input type="checkbox" id="firma-recordar"> Recordar esta firma con los datos del profesional (solo en este equipo)</label>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn sec" id="firma-cancelar">Cancelar</button>
+      <button type="button" class="btn primario" id="firma-usar" disabled>Usar firma</button>
+    </div>
+  </dialog>
+
+  <!-- ===================== Diálogo: datos guardados ===================== -->
+  <dialog id="dlg-datos" class="modal" aria-labelledby="datos-titulo">
+    <div class="modal-cab"><h2 id="datos-titulo">Datos guardados en este equipo</h2></div>
+    <p class="nota">Se guardan solo en este navegador. Si cambia de navegador o de computador, use «Exportar respaldo» e «Importar respaldo».</p>
+    <h3>Profesionales</h3>
+    <div id="datos-profesionales" class="tabla-datos"></div>
+    <h3>Empleadores</h3>
+    <div id="datos-empleadores" class="tabla-datos"></div>
+    <div class="fila-botones">
+      <button type="button" class="btn sec chico" id="datos-exportar">Exportar respaldo</button>
+      <button type="button" class="btn sec chico" id="datos-importar">Importar respaldo</button>
+      <input type="file" id="datos-archivo" accept="application/json,.json" hidden>
+      <button type="button" class="btn peligro-suave chico" id="datos-borrar">Borrar todo</button>
+    </div>
+    <div class="modal-pie"><button type="button" class="btn primario" data-cerrar>Cerrar</button></div>
+  </dialog>
+
+  <!-- ===================== Diálogo genérico ===================== -->
+  <dialog id="dlg-mensaje" class="modal" aria-labelledby="mensaje-titulo">
+    <div class="modal-cab"><h2 id="mensaje-titulo"></h2></div>
+    <div id="mensaje-cuerpo"></div>
+    <div class="modal-pie" id="mensaje-botones"></div>
+  </dialog>
+
+  <!-- ===================== Vista ampliada ===================== -->
+  <dialog id="dlg-vista" class="modal vista-grande" aria-label="Vista previa ampliada">
+    <div class="modal-cab"><h2>Vista previa</h2><button type="button" class="btn sec chico" data-cerrar>Cerrar</button></div>
+    <div class="vista-grande-marco"><canvas id="vista-grande-canvas"></canvas></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Librerías (incluidas en el repositorio, sin CDN) -->
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/fontkit.umd.min.js"></script>
+  <!-- Datos generados a partir de la plantilla -->
+  <script src="js/campos.js"></script>
+  <script src="js/datos-plantilla.js"></script>
+  <script src="js/datos-fuente.js"></script>
+  <!-- Aplicación -->
+  <script src="js/validaciones.js"></script>
+  <script src="js/almacenamiento.js"></script>
+  <script src="js/documento.js"></script>
+  <script src="js/generador-pdf.js"></script>
+  <script src="js/foto.js"></script>
+  <script src="js/firma.js"></script>
+  <script src="js/formulario.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
