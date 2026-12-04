@@ -77,7 +77,7 @@
   /* ---------- foto y firmas ---------- */
   async function elegirFoto(archivo) {
     const r = await window.Foto.editar(archivo);
-    if (r) { F.estado.foto = r; F.marcarCambio("foto"); }
+    if (r) { F.estado.foto = r; F.estado.fotoArchivo = null; F.marcarCambio("foto"); }
     F.pintarMiniFoto();
     renderVista();
   }
@@ -339,6 +339,153 @@
     });
   }
 
+  /* ---------- foto y firma capturadas (página captura.html) ---------- */
+  let capturas = [];
+
+  function leerComoDataUrl(archivo) {
+    return new Promise((ok, ko) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+      r.readAsDataURL(archivo);
+    });
+  }
+  function medidas(dataUrl) {
+    return new Promise((ok, ko) => {
+      const im = new Image();
+      im.onload = () => ok({ ancho: im.naturalWidth, alto: im.naturalHeight });
+      im.onerror = () => ko(new Error("Imagen no válida"));
+      im.src = dataUrl;
+    });
+  }
+
+  async function cargarCaptura(g) {
+    const nombreForm = q("f-trab_nombres").value.trim();
+    if (nombreForm && window.Carpeta.clave(nombreForm) !== window.Carpeta.clave(g.nombre)) {
+      const ok = await dialogo("¿Es el mismo paciente?",
+        `El formulario es de «${nombreForm}», pero la captura es de «${g.nombre}». ¿Cargar la foto y la firma de todas formas?`,
+        [{ texto: "Cancelar", valor: false }, { texto: "Cargar", valor: true, clase: "primario" }]);
+      if (!ok) return false;
+    }
+    const cargados = [];
+    if (g.foto) {
+      const dataUrl = await leerComoDataUrl(g.foto);
+      F.estado.foto = { dataUrl, ...(await medidas(dataUrl)) };
+      F.estado.fotoArchivo = g.foto;
+      window.Foto.olvidar();
+      F.pintarMiniFoto();
+      cargados.push("foto");
+    }
+    if (g.firma) {
+      const dataUrl = await leerComoDataUrl(g.firma);
+      F.estado.firmas.trab_firma = { dataUrl, ...(await medidas(dataUrl)), escala: 1, dx: 0, dy: 0 };
+      F.pintarMiniFirma("trab_firma");
+      cargados.push("firma");
+    }
+    if (!nombreForm) {
+      F.escribirCampo(Doc.campo("trab_nombres"), g.nombre);
+      F.validarUno(Doc.campo("trab_nombres"));
+    }
+    F.marcarCambio("foto");
+    toast(`Se cargó ${cargados.join(" y ")} de ${g.nombre}.`, "ok");
+    return true;
+  }
+
+  function pintarCapturas() {
+    const lista = q("capturas-lista");
+    const filtro = window.Carpeta.clave(q("capturas-buscar").value);
+    const delForm = window.Carpeta.clave(q("f-trab_nombres").value);
+    lista.innerHTML = "";
+    const visibles = capturas.filter((g) => !filtro || window.Carpeta.clave(g.nombre).includes(filtro));
+    if (!visibles.length) {
+      lista.innerHTML = `<p class="nota">${capturas.length ? "Ningún paciente coincide con la búsqueda." : "No hay capturas en esta carpeta. Tómelas en «Captura de foto y firma»."}</p>`;
+      return;
+    }
+    visibles.forEach((g) => {
+      const fila = document.createElement("div");
+      fila.className = "fila-dato" + (delForm && window.Carpeta.clave(g.nombre) === delForm ? " coincide" : "");
+      const fecha = g.fecha ? new Date(g.fecha).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }) : "";
+      fila.innerHTML = `<div class="miniaturas"></div><div class="dato-desc"><strong></strong><span>${g.foto ? "Foto ✓" : "Sin foto"} · ${g.firma ? "Firma ✓" : "Sin firma"}${fecha ? " · " + esc(fecha) : ""}</span></div>`;
+      fila.querySelector("strong").textContent = g.nombre;
+      [g.foto, g.firma].filter(Boolean).forEach((f) => {
+        const im = document.createElement("img");
+        im.alt = "";
+        im.src = URL.createObjectURL(f);
+        im.onload = () => URL.revokeObjectURL(im.src);
+        fila.querySelector(".miniaturas").appendChild(im);
+      });
+      const usar = document.createElement("button");
+      usar.type = "button"; usar.className = "btn sec chico"; usar.textContent = "Usar";
+      usar.addEventListener("click", async () => {
+        q("dlg-capturas").close();
+        const ok = await cargarCaptura(g);
+        if (!ok) q("dlg-capturas").showModal();
+      });
+      fila.appendChild(usar);
+      lista.appendChild(fila);
+    });
+  }
+
+  async function leerCarpeta(elegirNueva) {
+    const C = window.Carpeta;
+    let dir;
+    try { dir = elegirNueva ? await C.elegir() : await C.obtener(true); }
+    catch (e) { if (e && e.name === "AbortError") return false; throw e; }
+    if (!dir) return false;
+    q("capturas-carpeta").textContent = `Carpeta: ${dir.name}`;
+    capturas = await C.listar(dir);
+    return true;
+  }
+
+  async function abrirCapturas() {
+    const C = window.Carpeta;
+    q("capturas-buscar").value = q("f-trab_nombres").value.trim();
+    if (!C.disponible()) {
+      q("capturas-input").click(); // elegir los PNG a mano
+      return;
+    }
+    try {
+      if (!(await leerCarpeta(false))) return;
+    } catch (e) {
+      console.error(e);
+      toast("No se pudo leer la carpeta de capturas: " + e.message, "error");
+      return;
+    }
+    // si hay una captura exacta del paciente del formulario, cargarla directamente
+    const delForm = C.clave(q("f-trab_nombres").value);
+    const exacta = delForm && capturas.filter((g) => C.clave(g.nombre) === delForm);
+    if (exacta && exacta.length === 1) { await cargarCaptura(exacta[0]); return; }
+    // si el nombre del formulario no coincide con ninguna captura, mostrar todas
+    const filtro = C.clave(q("capturas-buscar").value);
+    if (filtro && !capturas.some((g) => C.clave(g.nombre).includes(filtro))) q("capturas-buscar").value = "";
+    pintarCapturas();
+    q("dlg-capturas").showModal();
+  }
+
+  function conectarCapturas() {
+    q("capturas-buscar").addEventListener("input", pintarCapturas);
+    q("capturas-cambiar").addEventListener("click", async () => {
+      try { if (await leerCarpeta(true)) pintarCapturas(); }
+      catch (e) { toast("No se pudo leer la carpeta: " + e.message, "error"); }
+    });
+    q("capturas-archivos").addEventListener("click", () => q("capturas-input").click());
+    if (!window.Carpeta.disponible()) q("capturas-cambiar").hidden = true;
+    q("capturas-input").addEventListener("change", async (ev) => {
+      const grupos = window.Carpeta.agruparArchivos(ev.target.files);
+      ev.target.value = "";
+      if (!grupos.length) { toast("Elija los archivos «… - foto.png» y «… - firma.png».", "error"); return; }
+      if (grupos.length === 1) {
+        if (q("dlg-capturas").open) q("dlg-capturas").close();
+        await cargarCaptura(grupos[0]);
+        return;
+      }
+      capturas = grupos;
+      q("capturas-carpeta").textContent = "Archivos elegidos";
+      pintarCapturas();
+      if (!q("dlg-capturas").open) q("dlg-capturas").showModal();
+    });
+  }
+
   /* ---------- arranque ---------- */
   async function cargarFuente() {
     try {
@@ -411,8 +558,10 @@
     q("btn-guardar-empleador").addEventListener("click", () => guardarEmpleador(false));
     q("btn-foto-seleccionar").addEventListener("click", () => q("input-foto").click());
     q("input-foto").addEventListener("change", (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (f) elegirFoto(f); });
-    q("btn-foto-editar").addEventListener("click", () => elegirFoto(null));
-    q("btn-foto-quitar").addEventListener("click", () => { F.estado.foto = null; window.Foto.olvidar(); F.pintarMiniFoto(); F.marcarCambio("foto"); });
+    q("btn-foto-editar").addEventListener("click", () => elegirFoto(window.Foto.hayEdicion() ? null : F.estado.fotoArchivo));
+    q("btn-foto-quitar").addEventListener("click", () => { F.estado.foto = null; F.estado.fotoArchivo = null; window.Foto.olvidar(); F.pintarMiniFoto(); F.marcarCambio("foto"); });
+    document.querySelectorAll("[data-cargar-captura]").forEach((b) => b.addEventListener("click", abrirCapturas));
+    conectarCapturas();
     document.querySelectorAll("[data-firmar]").forEach((b) => b.addEventListener("click", () => firmar(b.dataset.firmar)));
     document.querySelectorAll("[data-quitar-firma]").forEach((b) => b.addEventListener("click", () => {
       delete F.estado.firmas[b.dataset.quitarFirma];

@@ -149,7 +149,7 @@
       case "multiline": {
         caja.classList.add("completo");
         caja.appendChild(etiqueta(f, id));
-        caja.appendChild(el("textarea", { id, rows: 4, "aria-describedby": describe, spellcheck: "true" }));
+        caja.appendChild(el("textarea", { id, rows: 9, "aria-describedby": describe, spellcheck: "true" }));
         break;
       }
       case "date": {
@@ -179,6 +179,7 @@
             el("button", { type: "button", class: "btn sec", id: "btn-foto-seleccionar", text: "Seleccionar fotografía" }),
             el("button", { type: "button", class: "btn sec", id: "btn-foto-editar", hidden: true, text: "Editar recorte" }),
             el("button", { type: "button", class: "btn peligro-suave", id: "btn-foto-quitar", hidden: true, text: "Quitar foto" }),
+            el("button", { type: "button", class: "enlace", "data-cargar-captura": "foto", text: "Cargar foto y firma capturadas" }),
           ]),
         ]));
         caja.appendChild(el("input", { type: "file", id: "input-foto", accept: "image/jpeg,image/png,image/webp", hidden: true }));
@@ -192,6 +193,7 @@
           el("div", { class: "botones-col" }, [
             el("button", { type: "button", class: "btn sec", "data-firmar": f.id, id: "btn-firmar-" + f.id, text: "Firmar o cargar firma" }),
             el("button", { type: "button", class: "btn peligro-suave", "data-quitar-firma": f.id, id: "btn-quitar-" + f.id, hidden: true, text: "Quitar firma" }),
+            f.id === "trab_firma" ? el("button", { type: "button", class: "enlace", "data-cargar-captura": "firma", text: "Cargar foto y firma capturadas" }) : null,
           ]),
         ]));
         break;
@@ -205,6 +207,9 @@
         if (f.validator === "nit") Object.assign(attrs, { placeholder: "900.123.456-7" });
         caja.appendChild(el("input", attrs));
       }
+    }
+    if (f.computed_from) {
+      caja.appendChild(el("div", { class: "condicion", text: "Se calcula sola con la fecha de nacimiento y la fecha del concepto." }));
     }
     if (f.enabled_if) {
       const [k, v] = Object.entries(f.enabled_if)[0];
@@ -373,10 +378,14 @@
     if (estado.manual.trab_edad) return;
     const nac = Val.fechaDesdeTexto(q("f-trab_fecha_nacimiento").value);
     const ref = Val.fechaDesdeTexto(q("f-fecha").value) || new Date();
+    const campoEdad = q("f-trab_edad");
     if (nac && nac <= ref) {
-      const e = Val.calcularEdad(nac, ref);
-      if (e >= 0 && e <= 120) q("f-trab_edad").value = String(e);
+      const e = Val.edadDetallada(nac, ref);
+      if (e && e.anios <= 120) campoEdad.value = Val.formatearEdad(e);
+    } else if (!q("f-trab_fecha_nacimiento").value.trim()) {
+      campoEdad.value = "";
     }
+    if (document.querySelector('[data-campo="trab_edad"]').classList.contains("invalido")) validarUno(Doc.campo("trab_edad"));
   }
 
   function copiar() {
@@ -475,7 +484,7 @@
     const sec = window.CAMPOS.sections.find((x) => x.id === secId);
     if (!sec) return;
     sec.fields.forEach((f) => {
-      if (f.type === "photo") { estado.foto = null; window.Foto.olvidar(); pintarMiniFoto(); return; }
+      if (f.type === "photo") { estado.foto = null; estado.fotoArchivo = null; window.Foto.olvidar(); pintarMiniFoto(); return; }
       if (f.type === "signature") { delete estado.firmas[f.id]; pintarMiniFirma(f.id); return; }
       escribirCampo(f, "");
       mostrarError(f.id, "");
@@ -497,7 +506,7 @@
     m.innerHTML = "";
     if (estado.foto) m.appendChild(el("img", { src: estado.foto.dataUrl, alt: "Fotografía sin fondo" }));
     else m.appendChild(el("span", { text: "Sin foto" }));
-    q("btn-foto-editar").hidden = !(estado.foto && window.Foto.hayEdicion());
+    q("btn-foto-editar").hidden = !(estado.foto && (window.Foto.hayEdicion() || estado.fotoArchivo));
     q("btn-foto-quitar").hidden = !estado.foto;
     q("btn-foto-seleccionar").textContent = estado.foto ? "Cambiar fotografía" : "Seleccionar fotografía";
   }
@@ -616,6 +625,7 @@
       mostrarError(f.id, "");
     });
     estado.foto = null;
+    estado.fotoArchivo = null;
     window.Foto.olvidar();
     estado.firmas = conservarProfesional && firmaProf ? { prof_firma: firmaProf } : {};
     if (!conservarProfesional) estado.recordarFirma = false;

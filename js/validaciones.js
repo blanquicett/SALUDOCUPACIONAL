@@ -27,6 +27,28 @@
     return e;
   }
 
+  /* Suma meses a una fecha; si el día no existe en el mes destino, usa el último día. */
+  function sumarMeses(f, n) {
+    const a = f.getFullYear(), m = f.getMonth() + n;
+    const ultimo = new Date(a, m + 1, 0).getDate();
+    return new Date(a, m, Math.min(f.getDate(), ultimo));
+  }
+
+  /* Edad exacta en años, meses y días entre el nacimiento y la fecha de referencia. */
+  function edadDetallada(nacimiento, referencia) {
+    if (referencia < nacimiento) return null;
+    let meses = (referencia.getFullYear() - nacimiento.getFullYear()) * 12 + (referencia.getMonth() - nacimiento.getMonth());
+    if (sumarMeses(nacimiento, meses) > referencia) meses--;
+    const base = sumarMeses(nacimiento, meses);
+    const dias = Math.round((new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate()) - base) / 86400000);
+    return { anios: Math.floor(meses / 12), meses: meses % 12, dias };
+  }
+
+  function formatearEdad(e) {
+    const p = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    return `${p(e.anios, "año", "años")}, ${p(e.meses, "mes", "meses")} y ${p(e.dias, "día", "días")}`;
+  }
+
   /* Dígito de verificación del NIT (algoritmo DIAN). */
   function digitoVerificacionNIT(base) {
     const pesos = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71];
@@ -83,6 +105,15 @@
       const f = fechaDesdeTexto(v);
       return f ? { ok: true } : { ok: false, msg: "Fecha no válida. Use DD/MM/AAAA." };
     },
+    /* Edad: «35 años, 8 meses y 18 días» (calculada) o solo los años («35»). */
+    edad(v) {
+      const m = /^(\d{1,3})(?:\s*años?)?(?:,?\s*(\d{1,2})\s*mes(?:es)?)?(?:,?\s*(?:y\s*)?(\d{1,2})\s*d[ií]as?)?$/i.exec(v.trim());
+      if (!m) return { ok: false, msg: "Escriba la edad en números, por ejemplo «35» o «35 años, 8 meses y 18 días»." };
+      if (Number(m[1]) > 120) return { ok: false, msg: "Revise la edad: supera 120 años." };
+      if (m[2] !== undefined && Number(m[2]) > 11) return { ok: false, msg: "Los meses deben estar entre 0 y 11." };
+      if (m[3] !== undefined && Number(m[3]) > 30) return { ok: false, msg: "Los días deben estar entre 0 y 30." };
+      return { ok: true };
+    },
     integer(v, campo) {
       if (!/^\d+$/.test(v)) return { ok: false, msg: "Escriba solo números." };
       const n = Number(v);
@@ -119,6 +150,6 @@
   }
 
   window.Validaciones = {
-    V, validarCampo, fechaDesdeTexto, fechaATexto, calcularEdad, digitoVerificacionNIT, formatearMiles,
+    V, validarCampo, fechaDesdeTexto, fechaATexto, calcularEdad, edadDetallada, formatearEdad, digitoVerificacionNIT, formatearMiles,
   };
 })();

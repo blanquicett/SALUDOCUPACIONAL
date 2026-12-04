@@ -56,6 +56,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .estado-plantilla.error { background: var(--rojo-claro); color: var(--rojo); border: 1px solid #f3b8b3; }
 
 /* ---------- botones ---------- */
+a.btn { text-decoration: none; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
   border: 1px solid transparent; border-radius: 8px; padding: .5rem .95rem;
@@ -279,3 +280,37 @@ dialog.vista-grande { width: min(1180px, calc(100vw - 2rem)); max-height: calc(1
 .toast.error { background: var(--rojo); }
 
 @media print { .barra, .secciones-nav, .columna-vista, .pie-form { display: none; } }
+
+/* ---------- página de captura ---------- */
+.btn.primario-azul { background: var(--azul); color: #fff; }
+.btn.primario-azul:hover:not(:disabled) { background: var(--azul-2); }
+.captura { max-width: 1440px; margin: 0 auto; padding: 1.2rem 1.5rem 3rem; }
+.captura-grilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.1rem; align-items: start; }
+@media (max-width: 1050px) { .captura-grilla { grid-template-columns: 1fr; } }
+.captura-cuerpo { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.fila-carpeta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.carpeta-nombre { font-weight: 600; color: var(--azul); background: var(--azul-claro); border-radius: 6px; padding: .3rem .6rem; }
+.camara-marco { position: relative; background: #1f2633; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; }
+.camara-marco video { width: 100%; height: 100%; object-fit: contain; display: block; transform: scaleX(-1); }
+.camara-guia {
+  position: absolute; top: 7%; bottom: 7%; left: 50%; transform: translateX(-50%);
+  aspect-ratio: 302 / 280; border: 2px dashed rgba(255,255,255,.85); border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(10,15,25,.35); pointer-events: none;
+}
+.camara-mensaje { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; color: #fff; font-size: .95rem; }
+.pagina-captura .foto-mini { width: 130px; height: 121px; }
+.firma-zona { background: #fff; }
+.firma-zona canvas {
+  width: 100%; height: auto; aspect-ratio: 3 / 1; display: block; cursor: crosshair;
+  border: 1px solid var(--borde-fuerte); border-radius: 8px;
+  background: #fff linear-gradient(to bottom, transparent 74%, #c3cfe2 74%, #c3cfe2 calc(74% + 1px), transparent calc(74% + 1px));
+}
+.firma-zona-barra { display: none; }
+.firma-zona:fullscreen { display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: 1rem 1.5rem; background: #eef2f7; }
+.firma-zona:fullscreen .firma-zona-barra { display: flex; align-items: center; gap: .6rem; font-weight: 600; color: var(--azul); }
+.firma-zona:fullscreen .firma-zona-barra span { flex: 1; }
+.firma-zona:fullscreen canvas { max-height: calc(100vh - 90px); width: auto; max-width: 100%; margin: 0 auto; border-width: 2px; }
+.lista-capturas { display: flex; flex-direction: column; gap: .35rem; max-height: 50vh; overflow: auto; margin: .5rem 0; }
+.lista-capturas .fila-dato.coincide { border-color: var(--azul-2); background: var(--azul-claro); }
+.miniaturas { display: flex; gap: .3rem; align-items: center; }
+.miniaturas img { height: 34px; border: 1px solid var(--borde); border-radius: 4px; background: #fff; }

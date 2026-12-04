@@ -270,6 +270,21 @@
     ctx.restore();
   }
 
+  /* Página base (plantilla + ajustes de distribución) a la resolución de la
+   * imagen de vista previa. La usa el diálogo de firmas como fondo. */
+  let base = null;
+  function lienzoBase(fondo) {
+    if (base) return base;
+    if (!fondo || !fondo.complete || !fondo.naturalWidth) return null;
+    const [W, H] = window.CAMPOS.page_size;
+    const e = window.PLANTILLA.vistaEscala;
+    const c = document.createElement("canvas");
+    c.width = Math.round(W * e); c.height = Math.round(H * e);
+    dibujarCanvas(c.getContext("2d"), e, (window.CAMPOS.ajustes || []), fondo, null);
+    base = c;
+    return base;
+  }
+
   /* ---------- dibujo en el PDF ---------- */
   function dataUrlABytes(dataUrl) {
     const b64 = dataUrl.split(",")[1];
@@ -311,7 +326,7 @@
   }
 
   window.Documento = {
-    campos, campo, construir, dibujarCanvas, dibujarPdf, informeAjuste, textoImpreso,
+    campos, campo, construir, dibujarCanvas, dibujarPdf, lienzoBase, informeAjuste, textoImpreso,
     ajustarLinea, ajustarInline, ajustarCaja, partirLineas, rectFirma, dataUrlABytes, medir, TAM_MIN,
   };
 })();

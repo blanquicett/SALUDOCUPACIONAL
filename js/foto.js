@@ -421,7 +421,13 @@
     E.comp.width = E.ancho; E.comp.height = E.alto;
     E.compCtx = E.comp.getContext("2d");
     E.compData = E.compCtx.createImageData(E.ancho, E.alto);
-    E.alfa = new Uint8ClampedArray(E.ancho * E.alto).fill(255);
+    // si la imagen ya trae transparencia (foto procesada antes), se conserva
+    E.alfa = new Uint8ClampedArray(E.ancho * E.alto);
+    let transparente = false;
+    for (let i = 0, j = 3; i < E.alfa.length; i++, j += 4) {
+      E.alfa[i] = E.srcData.data[j];
+      if (E.srcData.data[j] < 250) transparente = true;
+    }
     E.conf = null;
     E.deshacer = [];
     q("foto-deshacer").disabled = true;
@@ -429,9 +435,12 @@
     recomponer();
     prepararMarco();
     encuadrar();
-    estado("");
-    // quitar el fondo automáticamente al cargar
-    quitarFondo();
+    if (transparente) {
+      estado("La foto ya tiene el fondo quitado. Puede ajustar el encuadre o corregir con el pincel.", "ok");
+    } else {
+      estado("");
+      quitarFondo(); // quitar el fondo automáticamente al cargar
+    }
     return true;
   }
 
@@ -454,10 +463,70 @@
     if (E.resolver) { const f = E.resolver; E.resolver = null; f(r); }
   }
 
+  /* Marcado del diálogo (se agrega a la página que use el editor). */
+  const MARCADO = `
+<dialog id="dlg-foto" class="modal grande" aria-labelledby="foto-titulo">
+    <div class="modal-cab">
+      <h2 id="foto-titulo">Fotografía</h2>
+      <span class="nota">Recuadro del documento: <span id="foto-medidas"></span></span>
+    </div>
+    <div class="foto-cuerpo">
+      <div class="foto-lienzo">
+        <canvas id="foto-canvas" width="760" height="600"></canvas>
+        <p class="nota">Arrastre para mover · rueda del mouse para acercar o alejar.</p>
+      </div>
+      <div class="foto-controles">
+        <p class="aviso-privacidad">La foto se procesa en este equipo. No se envía a ningún servicio externo.</p>
+        <button type="button" class="btn sec" id="foto-quitar-fondo">Quitar fondo automáticamente</button>
+        <div id="foto-estado" class="estado" role="status"></div>
+
+        <label class="control">Sensibilidad del borde
+          <input type="range" id="foto-umbral" min="10" max="90" value="50" disabled>
+        </label>
+
+        <fieldset class="herramientas">
+          <legend>Herramienta</legend>
+          <label><input type="radio" name="foto-herramienta" value="mover" checked> Mover</label>
+          <label><input type="radio" name="foto-herramienta" value="borrar"> Borrar fondo</label>
+          <label><input type="radio" name="foto-herramienta" value="restaurar"> Restaurar</label>
+        </fieldset>
+        <label class="control">Tamaño del pincel
+          <input type="range" id="foto-pincel" min="4" max="90" value="24">
+        </label>
+        <div class="control fila">
+          <span>Zoom</span>
+          <button type="button" class="btn-icono" id="foto-zoom-menos" aria-label="Alejar">−</button>
+          <input type="range" id="foto-zoom" min="0" max="100" value="30" aria-label="Zoom">
+          <button type="button" class="btn-icono" id="foto-zoom-mas" aria-label="Acercar">+</button>
+        </div>
+        <div class="fila-botones">
+          <button type="button" class="btn sec chico" id="foto-encuadrar">Encuadrar</button>
+          <button type="button" class="btn sec chico" id="foto-deshacer" disabled>Deshacer</button>
+          <button type="button" class="btn sec chico" id="foto-restaurar-todo">Sin recorte</button>
+        </div>
+        <label class="check"><input type="checkbox" id="foto-fondo-blanco" checked> Ver con fondo blanco (como en el PDF)</label>
+        <div class="foto-final">
+          <span class="nota">Resultado</span>
+          <canvas id="foto-resultado" width="180" height="167"></canvas>
+        </div>
+        <div class="fila-botones">
+          <button type="button" class="btn sec chico" id="foto-cambiar">Elegir otra foto</button>
+          <button type="button" class="btn sec chico" id="foto-descargar">Descargar PNG</button>
+        </div>
+        <input type="file" id="foto-archivo" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn sec" id="foto-cancelar">Cancelar</button>
+      <button type="button" class="btn primario" id="foto-usar">Usar fotografía</button>
+    </div>
+  </dialog>`;
+
   let inicializado = false;
   function init() {
     if (inicializado) return;
     inicializado = true;
+    if (!q("dlg-foto")) document.body.insertAdjacentHTML("beforeend", MARCADO);
     E.dlg = q("dlg-foto");
     E.cv = q("foto-canvas");
     E.ctx = E.cv.getContext("2d");

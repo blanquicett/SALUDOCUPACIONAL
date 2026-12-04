@@ -17,6 +17,7 @@
       <div class="marca-sub">San Sebastián IPS S.A.S. · Servicio de Medicina Laboral</div>
     </div>
     <div class="barra-acciones">
+      <a class="btn claro" href="captura.html" target="_blank" rel="noopener" title="Abre la captura en otra pestaña">Captura de foto y firma</a>
       <button type="button" class="btn claro" id="btn-datos">Datos guardados</button>
       <button type="button" class="btn claro" id="btn-limpiar">Nuevo / Limpiar</button>
       <button type="button" class="btn primario" id="btn-generar">Generar PDF</button>
@@ -51,64 +52,6 @@
       <p class="nota">Así quedará el PDF. Las zonas que no caben se marcan en el formulario.</p>
     </aside>
   </main>
-
-  <!-- ===================== Diálogo: fotografía ===================== -->
-  <dialog id="dlg-foto" class="modal grande" aria-labelledby="foto-titulo">
-    <div class="modal-cab">
-      <h2 id="foto-titulo">Fotografía</h2>
-      <span class="nota">Recuadro del documento: <span id="foto-medidas"></span></span>
-    </div>
-    <div class="foto-cuerpo">
-      <div class="foto-lienzo">
-        <canvas id="foto-canvas" width="760" height="600"></canvas>
-        <p class="nota">Arrastre para mover · rueda del mouse para acercar o alejar.</p>
-      </div>
-      <div class="foto-controles">
-        <p class="aviso-privacidad">La foto se procesa en este equipo. No se envía a ningún servicio externo.</p>
-        <button type="button" class="btn sec" id="foto-quitar-fondo">Quitar fondo automáticamente</button>
-        <div id="foto-estado" class="estado" role="status"></div>
-
-        <label class="control">Sensibilidad del borde
-          <input type="range" id="foto-umbral" min="10" max="90" value="50" disabled>
-        </label>
-
-        <fieldset class="herramientas">
-          <legend>Herramienta</legend>
-          <label><input type="radio" name="foto-herramienta" value="mover" checked> Mover</label>
-          <label><input type="radio" name="foto-herramienta" value="borrar"> Borrar fondo</label>
-          <label><input type="radio" name="foto-herramienta" value="restaurar"> Restaurar</label>
-        </fieldset>
-        <label class="control">Tamaño del pincel
-          <input type="range" id="foto-pincel" min="4" max="90" value="24">
-        </label>
-        <div class="control fila">
-          <span>Zoom</span>
-          <button type="button" class="btn-icono" id="foto-zoom-menos" aria-label="Alejar">−</button>
-          <input type="range" id="foto-zoom" min="0" max="100" value="30" aria-label="Zoom">
-          <button type="button" class="btn-icono" id="foto-zoom-mas" aria-label="Acercar">+</button>
-        </div>
-        <div class="fila-botones">
-          <button type="button" class="btn sec chico" id="foto-encuadrar">Encuadrar</button>
-          <button type="button" class="btn sec chico" id="foto-deshacer" disabled>Deshacer</button>
-          <button type="button" class="btn sec chico" id="foto-restaurar-todo">Sin recorte</button>
-        </div>
-        <label class="check"><input type="checkbox" id="foto-fondo-blanco" checked> Ver con fondo blanco (como en el PDF)</label>
-        <div class="foto-final">
-          <span class="nota">Resultado</span>
-          <canvas id="foto-resultado" width="180" height="167"></canvas>
-        </div>
-        <div class="fila-botones">
-          <button type="button" class="btn sec chico" id="foto-cambiar">Elegir otra foto</button>
-          <button type="button" class="btn sec chico" id="foto-descargar">Descargar PNG</button>
-        </div>
-        <input type="file" id="foto-archivo" accept="image/jpeg,image/png,image/webp" hidden>
-      </div>
-    </div>
-    <div class="modal-pie">
-      <button type="button" class="btn sec" id="foto-cancelar">Cancelar</button>
-      <button type="button" class="btn primario" id="foto-usar">Usar fotografía</button>
-    </div>
-  </dialog>
 
   <!-- ===================== Diálogo: firma ===================== -->
   <dialog id="dlg-firma" class="modal grande" aria-labelledby="firma-titulo">
@@ -176,6 +119,22 @@
     <div class="modal-pie"><button type="button" class="btn primario" data-cerrar>Cerrar</button></div>
   </dialog>
 
+  <!-- ===================== Diálogo: capturas ===================== -->
+  <dialog id="dlg-capturas" class="modal" aria-labelledby="capturas-titulo">
+    <div class="modal-cab"><h2 id="capturas-titulo">Foto y firma capturadas</h2></div>
+    <p class="nota" id="capturas-carpeta"></p>
+    <label class="control">Buscar paciente
+      <input type="text" id="capturas-buscar" autocomplete="off" placeholder="Nombre del paciente">
+    </label>
+    <div id="capturas-lista" class="lista-capturas"></div>
+    <div class="fila-botones">
+      <button type="button" class="btn sec chico" id="capturas-cambiar">Cambiar carpeta</button>
+      <button type="button" class="btn sec chico" id="capturas-archivos">Elegir archivos a mano</button>
+    </div>
+    <input type="file" id="capturas-input" accept="image/png" multiple hidden>
+    <div class="modal-pie"><button type="button" class="btn primario" data-cerrar>Cerrar</button></div>
+  </dialog>
+
   <!-- ===================== Diálogo genérico ===================== -->
   <dialog id="dlg-mensaje" class="modal" aria-labelledby="mensaje-titulo">
     <div class="modal-cab"><h2 id="mensaje-titulo"></h2></div>
@@ -204,7 +163,9 @@
   <script src="js/documento.js"></script>
   <script src="js/generador-pdf.js"></script>
   <script src="js/foto.js"></script>
+  <script src="js/lienzo-firma.js"></script>
   <script src="js/firma.js"></script>
+  <script src="js/carpeta.js"></script>
   <script src="js/formulario.js"></script>
   <script src="js/app.js"></script>
 </body>

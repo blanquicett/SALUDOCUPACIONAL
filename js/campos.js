@@ -10,9 +10,9 @@ window.CAMPOS = {
   {
    "t": "fill",
    "rect": [
-    271.4,
+    249.4,
     206.04,
-    399.05,
+    566.91,
     216.44
    ],
    "color": [
@@ -24,9 +24,9 @@ window.CAMPOS = {
   {
    "t": "fill",
    "rect": [
-    271.4,
+    249.4,
     205.66,
-    399.05,
+    566.91,
     206.02
    ],
    "color": [
@@ -38,9 +38,9 @@ window.CAMPOS = {
   {
    "t": "fill",
    "rect": [
-    271.4,
+    249.4,
     216.46,
-    399.05,
+    566.91,
     216.82
    ],
    "color": [
@@ -52,9 +52,9 @@ window.CAMPOS = {
   {
    "t": "fill",
    "rect": [
-    271.82,
+    249.82,
     205.66,
-    272.18,
+    250.18,
     216.82
    ],
    "color": [
@@ -66,9 +66,37 @@ window.CAMPOS = {
   {
    "t": "fill",
    "rect": [
-    399.12,
+    377.82,
     205.66,
-    399.48,
+    378.18,
+    216.82
+   ],
+   "color": [
+    0.812,
+    0.863,
+    0.925
+   ]
+  },
+  {
+   "t": "fill",
+   "rect": [
+    504.82,
+    205.66,
+    505.18,
+    216.82
+   ],
+   "color": [
+    0.812,
+    0.863,
+    0.925
+   ]
+  },
+  {
+   "t": "fill",
+   "rect": [
+    566.98,
+    205.66,
+    567.34,
     216.82
    ],
    "color": [
@@ -86,7 +114,33 @@ window.CAMPOS = {
     215.77
    ],
    "dst": [
-    277.08,
+    255.08,
+    207.61
+   ]
+  },
+  {
+   "t": "copiar",
+   "src": [
+    404.38,
+    207.61,
+    422.59,
+    215.77
+   ],
+   "dst": [
+    383.08,
+    207.61
+   ]
+  },
+  {
+   "t": "copiar",
+   "src": [
+    490.11,
+    207.61,
+    508.29,
+    215.77
+   ],
+   "dst": [
+    510.08,
     207.61
    ]
   },
@@ -227,6 +281,61 @@ window.CAMPOS = {
    "dst": [
     457.08,
     229.59
+   ]
+  },
+  {
+   "t": "fill",
+   "rect": [
+    0,
+    492.78,
+    612.0,
+    676.09
+   ],
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "t": "copiar",
+   "src": [
+    0,
+    492.78,
+    612.0,
+    675.59
+   ],
+   "dst": [
+    0,
+    564.78
+   ]
+  },
+  {
+   "t": "fill",
+   "rect": [
+    41.06,
+    492.73,
+    41.42,
+    564.83
+   ],
+   "color": [
+    0.812,
+    0.863,
+    0.925
+   ]
+  },
+  {
+   "t": "fill",
+   "rect": [
+    566.98,
+    492.73,
+    567.34,
+    564.83
+   ],
+   "color": [
+    0.812,
+    0.863,
+    0.925
    ]
   }
  ],
@@ -447,10 +556,10 @@ window.CAMPOS = {
      "geometry": {
       "kind": "inline",
       "x0": 128.76,
-      "x1": 270.0,
+      "x1": 248.0,
       "baseline": 213.58,
       "font_size": 7.56,
-      "available_width": 141.24,
+      "available_width": 119.24,
       "cell_top": 206.02,
       "cell_bottom": 216.46,
       "label_bbox": [
@@ -468,42 +577,41 @@ window.CAMPOS = {
      "type": "date",
      "geometry": {
       "kind": "inline",
-      "x0": 346.56,
-      "x1": 397.3,
+      "x0": 324.56,
+      "x1": 376.0,
       "baseline": 213.58,
       "font_size": 7.56,
-      "available_width": 50.74,
+      "available_width": 51.44,
       "cell_top": 206.02,
       "cell_bottom": 216.46,
       "label_bbox": [
-       277.58,
+       255.58,
        207.91,
-       344.06,
+       322.06,
        215.47
       ]
      }
     },
     {
      "id": "trab_edad",
-     "label": "Edad",
+     "label": "Edad (años, meses y días)",
      "anchor": "Edad:",
-     "type": "integer",
-     "min": 0,
-     "max": 120,
+     "type": "text",
      "computed_from": "trab_fecha_nacimiento",
+     "validator": "edad",
      "geometry": {
       "kind": "inline",
-      "x0": 424.59,
-      "x1": 483.03,
+      "x0": 403.29,
+      "x1": 503.0,
       "baseline": 213.58,
       "font_size": 7.56,
-      "available_width": 58.44,
+      "available_width": 99.71,
       "cell_top": 206.02,
       "cell_bottom": 216.46,
       "label_bbox": [
-       404.88,
+       383.58,
        207.91,
-       422.09,
+       400.79,
        215.47
       ]
      }
@@ -520,17 +628,17 @@ window.CAMPOS = {
      ],
      "geometry": {
       "kind": "inline",
-      "x0": 510.29,
+      "x0": 530.26,
       "x1": 565.16,
       "baseline": 213.58,
       "font_size": 7.56,
-      "available_width": 54.87,
+      "available_width": 34.9,
       "cell_top": 206.02,
       "cell_bottom": 216.46,
       "label_bbox": [
-       490.61,
+       510.58,
        207.91,
-       507.79,
+       527.76,
        215.47
       ]
      }
@@ -1047,7 +1155,7 @@ window.CAMPOS = {
    "pdf_anchor": "4.  RECOMENDACIONES, RESTRICCIONES Y SEGUIMIENTO",
    "y_range": [
     429.79,
-    520.89
+    592.89
    ],
    "fields": [
     {
@@ -1061,7 +1169,7 @@ window.CAMPOS = {
        46.46,
        462.67,
        563.16,
-       492.26
+       564.26
       ],
       "font_size": 7.6,
       "label_bbox": [
@@ -1087,28 +1195,28 @@ window.CAMPOS = {
       "boxes": {
        "Temporales": [
         93.99,
-        497.31,
+        569.31,
         99.82,
-        503.14
+        575.14
        ],
        "Permanentes": [
         149.84,
-        497.31,
+        569.31,
         155.67,
-        503.14
+        575.14
        ],
        "Sin restricciones": [
         211.78,
-        497.31,
+        569.31,
         217.61,
-        503.14
+        575.14
        ]
       },
       "label_bbox": [
        46.46,
-       497.85,
+       569.85,
        89.56,
-       505.41
+       577.41
       ]
      }
     },
@@ -1126,22 +1234,22 @@ window.CAMPOS = {
       "boxes": {
        "Sí": [
         370.64,
-        497.31,
+        569.31,
         376.47,
-        503.14
+        575.14
        ],
        "No": [
         388.28,
-        497.31,
+        569.31,
         394.11,
-        503.14
+        575.14
        ]
       },
       "label_bbox": [
        292.37,
-       497.04,
+       569.04,
        366.26,
-       505.68
+       577.68
       ]
      }
     },
@@ -1155,14 +1263,14 @@ window.CAMPOS = {
       "kind": "underline",
       "x0": 483.88,
       "x1": 532.79,
-      "baseline": 502.32,
+      "baseline": 574.32,
       "font_size": 7.6,
       "available_width": 48.91,
       "label_bbox": [
        422.81,
-       497.04,
+       569.04,
        481.24,
-       505.68
+       577.68
       ]
      }
     }
@@ -1173,8 +1281,8 @@ window.CAMPOS = {
    "title": "5. Profesional que expide el concepto",
    "pdf_anchor": "5.  PROFESIONAL QUE EXPIDE EL CONCEPTO",
    "y_range": [
-    520.89,
-    597.26
+    592.89,
+    669.26
    ],
    "fields": [
     {
@@ -1189,16 +1297,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 124.81,
       "x1": 333.89,
-      "baseline": 568.7,
+      "baseline": 640.7,
       "font_size": 7.56,
       "available_width": 209.08,
-      "cell_top": 561.14,
-      "cell_bottom": 571.94,
+      "cell_top": 633.14,
+      "cell_bottom": 643.94,
       "label_bbox": [
        46.46,
-       563.03,
+       635.03,
        122.31,
-       570.59
+       642.59
       ]
      }
     },
@@ -1213,16 +1321,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 423.8,
       "x1": 463.23,
-      "baseline": 568.7,
+      "baseline": 640.7,
       "font_size": 7.56,
       "available_width": 39.43,
-      "cell_top": 561.14,
-      "cell_bottom": 571.94,
+      "cell_top": 633.14,
+      "cell_bottom": 643.94,
       "label_bbox": [
        341.5,
-       563.03,
+       635.03,
        421.3,
-       570.59
+       642.59
       ]
      }
     },
@@ -1237,16 +1345,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 113.28,
       "x1": 333.89,
-      "baseline": 579.86,
+      "baseline": 651.86,
       "font_size": 7.56,
       "available_width": 220.61,
-      "cell_top": 572.3,
-      "cell_bottom": 582.74,
+      "cell_top": 644.3,
+      "cell_bottom": 654.74,
       "label_bbox": [
        46.46,
-       574.19,
+       646.19,
        110.78,
-       581.75
+       653.75
       ]
      }
     },
@@ -1262,16 +1370,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 395.35,
       "x1": 463.23,
-      "baseline": 579.86,
+      "baseline": 651.86,
       "font_size": 7.56,
       "available_width": 67.88,
-      "cell_top": 572.3,
-      "cell_bottom": 582.74,
+      "cell_top": 644.3,
+      "cell_bottom": 654.74,
       "label_bbox": [
        341.5,
-       574.19,
+       646.19,
        392.85,
-       581.75
+       653.75
       ]
      }
     },
@@ -1290,15 +1398,15 @@ window.CAMPOS = {
       "kind": "signature",
       "rect": [
        466.73,
-       543.19,
+       615.19,
        565.66,
-       577.19
+       649.19
       ],
       "label_bbox": [
        470.81,
-       574.19,
+       646.19,
        512.1,
-       581.75
+       653.75
       ]
      }
     }
@@ -1309,7 +1417,7 @@ window.CAMPOS = {
    "title": "6. Constancia de entrega al trabajador",
    "pdf_anchor": "6.  CONSTANCIA DE ENTREGA AL TRABAJADOR",
    "y_range": [
-    597.26,
+    669.26,
     792.0
    ],
    "fields": [
@@ -1328,15 +1436,15 @@ window.CAMPOS = {
       "kind": "signature",
       "rect": [
        113.87,
-       626.24,
+       698.24,
        386.28,
-       648.24
+       720.24
       ],
       "label_bbox": [
        46.46,
-       632.18,
+       704.18,
        111.87,
-       639.74
+       711.74
       ]
      }
     },
@@ -1351,16 +1459,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 433.94,
       "x1": 492.39,
-      "baseline": 637.85,
+      "baseline": 709.85,
       "font_size": 7.56,
       "available_width": 58.45,
-      "cell_top": 629.93,
-      "cell_bottom": 640.73,
+      "cell_top": 701.93,
+      "cell_bottom": 712.73,
       "label_bbox": [
        393.0,
-       632.18,
+       704.18,
        431.44,
-       639.74
+       711.74
       ]
      }
     },
@@ -1374,16 +1482,16 @@ window.CAMPOS = {
       "kind": "inline",
       "x0": 522.92,
       "x1": 565.16,
-      "baseline": 637.85,
+      "baseline": 709.85,
       "font_size": 7.56,
       "available_width": 42.24,
-      "cell_top": 629.93,
-      "cell_bottom": 640.73,
+      "cell_top": 701.93,
+      "cell_bottom": 712.73,
       "label_bbox": [
        499.99,
-       632.18,
+       704.18,
        520.42,
-       639.74
+       711.74
       ]
      }
     }
